@@ -1,6 +1,9 @@
 // Board representation and operations
 
-use std::fmt;
+use std::{
+    fmt,
+    ops::{Add, AddAssign},
+};
 
 pub const MAX_SIZE: usize = 64;
 
@@ -18,8 +21,40 @@ impl Position {
     pub fn manhattan_distance(&self, other: &Position) -> u32 {
         ((self.x - other.x).abs() + (self.y - other.y).abs()) as u32
     }
+
+    pub const fn up() -> Self {
+        Self { x: 0, y: -1 }
+    }
+
+    pub const fn right() -> Self {
+        Self { x: 1, y: 0 }
+    }
+
+    pub const fn down() -> Self {
+        Self { x: 0, y: 1 }
+    }
+
+    pub const fn left() -> Self {
+        Self { x: -1, y: 0 }
+    }
 }
 
+impl Add for Position {
+    type Output = Self;
+
+    fn add(mut self, rhs: Self) -> Self::Output {
+        self.x += rhs.x;
+        self.y += rhs.y;
+        self
+    }
+}
+
+impl AddAssign for Position {
+    fn add_assign(&mut self, rhs: Self) {
+        self.x += rhs.x;
+        self.y += rhs.y;
+    }
+}
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cell {
     Wall,
@@ -39,7 +74,8 @@ pub struct Board {
 
 impl Board {
     pub fn from_string(s: &str) -> Result<Self, String> {
-        let lines: Vec<&str> = s.lines()
+        let lines: Vec<&str> = s
+            .lines()
             .map(|l| l.trim_end())
             .filter(|l| !l.is_empty())
             .collect();
@@ -63,7 +99,7 @@ impl Board {
         for (y, line) in lines.iter().enumerate() {
             for (x, ch) in line.chars().enumerate() {
                 let pos = Position::new(x as i8, y as i8);
-                
+
                 match ch {
                     '#' => cells[y][x] = Cell::Wall,
                     ' ' | '-' | '_' => cells[y][x] = Cell::Floor,
@@ -103,7 +139,11 @@ impl Board {
         }
 
         if boxes.len() != goals.len() {
-            return Err(format!("Box/goal mismatch: {} boxes, {} goals", boxes.len(), goals.len()));
+            return Err(format!(
+                "Box/goal mismatch: {} boxes, {} goals",
+                boxes.len(),
+                goals.len()
+            ));
         }
 
         Ok(Self {
@@ -117,9 +157,7 @@ impl Board {
     }
 
     pub fn is_valid_pos(&self, pos: &Position) -> bool {
-        pos.x >= 0 && pos.y >= 0 
-            && (pos.x as usize) < self.width 
-            && (pos.y as usize) < self.height
+        pos.x >= 0 && pos.y >= 0 && (pos.x as usize) < self.width && (pos.y as usize) < self.height
     }
 
     pub fn get_cell(&self, pos: &Position) -> Cell {

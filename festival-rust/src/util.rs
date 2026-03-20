@@ -3,10 +3,10 @@
 use crate::board::Position;
 
 pub const DIRECTIONS: [(i8, i8); 4] = [
-    (0, -1),  // Up
-    (1, 0),   // Right
-    (0, 1),   // Down
-    (-1, 0),  // Left
+    (0, -1), // Up
+    (1, 0),  // Right
+    (0, 1),  // Down
+    (-1, 0), // Left
 ];
 
 pub const DIR_CHARS: [char; 4] = ['u', 'r', 'd', 'l'];
