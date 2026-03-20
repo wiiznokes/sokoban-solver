@@ -20,7 +20,7 @@ pub struct FestivalSolver {
     engine: SearchEngine,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Debug)]
 pub struct SolveResult {
     pub solved: bool,
     pub solution: Option<String>,
