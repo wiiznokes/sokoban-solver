@@ -17,7 +17,8 @@ mod util;
 fn main() {
     let s = read_to_string("niveau.txt").unwrap();
     let mut board = Board::from_string(&s).unwrap();
-
+;
+    println!("{board}");
     let mut engine = SearchEngine::new();
 
     let res = engine.solve(
@@ -85,6 +86,8 @@ fn main() {
             }
         }
     }
-
+    println!();
+    println!("result ->");
+    println!();
     println!("{board}");
 }
