@@ -87,7 +87,12 @@ fn main() {
         }
     }
     println!();
-    println!("result ->");
+    println!("-----------------");
+    println!("solved: {}", res.solved);
+    println!("moves: {}", res.moves);
+    println!("pushes: {}", res.pushes);
+    println!("node searched: {}", res.nodes_searched);
+    println!("time (ms): {}", res.time_ms);
     println!();
     println!("{board}");
 }

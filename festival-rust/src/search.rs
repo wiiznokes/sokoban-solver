@@ -34,7 +34,7 @@ struct State {
 
 impl State {
     fn f_cost(&self) -> u32 {
-        self.g_cost + self.h_cost
+        self.g_cost / 2 + self.h_cost
     }
 
     fn hash_key(&self) -> u64 {

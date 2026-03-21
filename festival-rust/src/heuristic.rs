@@ -1,6 +1,14 @@
 // Heuristic functions for A* search
 
-use crate::board::{Board, Position};
+use std::{
+    cmp::Ordering,
+    collections::{BinaryHeap, HashSet},
+};
+
+use crate::{
+    board::{Board, Position},
+    util::DIRECTIONS,
+};
 
 // Hungarian algorithm for minimum cost bipartite matching
 pub fn hungarian_lower_bound(board: &Board, boxes: &[Position]) -> u32 {
@@ -22,7 +30,8 @@ pub fn hungarian_lower_bound(board: &Board, boxes: &[Position]) -> u32 {
             if used_goals[i] {
                 continue;
             }
-            let dist = box_pos.manhattan_distance(goal);
+            // let dist = box_pos.manhattan_distance(goal);
+            let dist = a_star_distance(board, *box_pos, goal);
             if dist < min_dist {
                 min_dist = dist;
                 best_goal = i;
@@ -46,7 +55,7 @@ pub fn min_matching_heuristic(board: &Board, boxes: &[Position]) -> u32 {
 // Enhanced heuristic considering box mobility
 pub fn enhanced_heuristic(board: &Board, boxes: &[Position]) -> u32 {
     let base = min_matching_heuristic(board, boxes);
-    
+
     // Add penalty for boxes in bad positions
     let mut penalty = 0;
     for box_pos in boxes {
@@ -72,4 +81,77 @@ pub fn enhanced_heuristic(board: &Board, boxes: &[Position]) -> u32 {
     }
 
     base + penalty
+}
+
+fn a_star_distance(board: &Board, start: Position, goal: &Position) -> u32 {
+    let mut open_set = BinaryHeap::new();
+
+    let mut closed_set = HashSet::new();
+
+    struct PositionWrapper {
+        position: Position,
+        g_cost: u32,
+        h_cost: u32,
+    }
+
+    impl Eq for PositionWrapper {}
+    impl PartialEq for PositionWrapper {
+        fn eq(&self, other: &Self) -> bool {
+            self.position == other.position
+        }
+    }
+
+    impl PositionWrapper {
+        fn f_cost(&self) -> u32 {
+            self.g_cost + self.h_cost
+        }
+    }
+
+    impl Ord for PositionWrapper {
+        fn cmp(&self, other: &Self) -> Ordering {
+            other
+                .f_cost()
+                .cmp(&self.f_cost())
+                .then_with(|| other.h_cost.cmp(&self.h_cost))
+        }
+    }
+
+    impl PartialOrd for PositionWrapper {
+        fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+            Some(self.cmp(other))
+        }
+    }
+
+    let initial = PositionWrapper {
+        position: start,
+        g_cost: 0,
+        h_cost: start.manhattan_distance(goal),
+    };
+
+    open_set.push(initial);
+
+    while let Some(current) = open_set.pop() {
+        if &current.position == goal {
+            return current.g_cost;
+        }
+
+        if closed_set.contains(&current.position) {
+            continue;
+        }
+
+        closed_set.insert(current.position);
+
+        for m in DIRECTIONS {
+            let new_pos = Position::new(current.position.x + m.0, current.position.y + m.1);
+
+            let new_state = PositionWrapper {
+                position: new_pos,
+                g_cost: current.g_cost + 1,
+                h_cost: new_pos.manhattan_distance(goal),
+            };
+            open_set.push(new_state);
+        }
+    }
+
+    unreachable!()
 }
